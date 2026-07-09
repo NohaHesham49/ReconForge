@@ -1,0 +1,7 @@
+# ReconForge runs on the Python standard library alone.
+# No third-party packages are required for the core pipeline.
+# Optional external tool (not a pip package): subfinder (ProjectDiscovery).
+
+# Web API & Framework
+Flask>=3.0.0
+Flask-CORS>=4.0.0

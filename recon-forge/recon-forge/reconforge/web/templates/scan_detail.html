@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Results - ReconForge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .scan-id {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        
+        .status-running {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .refresh-btn {
+            padding: 10px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        
+        .refresh-btn:hover {
+            background: #5568d3;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+        }
+        
+        .section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        th {
+            background: #f9f9f9;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .severity-critical {
+            color: #721c24;
+            font-weight: 600;
+        }
+        
+        .severity-high {
+            color: #c82333;
+        }
+        
+        .severity-medium {
+            color: #f07d0f;
+        }
+        
+        .severity-low {
+            color: #005a87;
+        }
+        
+        .severity-info {
+            color: #0c5460;
+        }
+        
+        .finding {
+            background: #f9f9f9;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+        }
+        
+        .finding-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .finding-severity {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .finding-description {
+            color: #666;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        
+        .finding-remediation {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 0.95em;
+            color: #333;
+            border-left: 3px solid #28a745;
+        }
+        
+        .nav-back {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 16px;
+            background: #f0f0f0;
+            color: #333;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        
+        .nav-back:hover {
+            background: #e0e0e0;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid #e0e0e0;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="nav-back">← Back to Scans</a>
+        
+        <h1>Scan Results</h1>
+        <div class="scan-id">ID: {{ scan.scan_id }}</div>
+        
+        <span class="status-badge status-{{ scan.status }}">{{ scan.status.upper() }}</span>
+        
+        {% if scan.status == 'running' %}
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Scan is running... This page will auto-refresh.</p>
+            </div>
+            <script>
+                setTimeout(function() {
+                    location.reload();
+                }, 3000);
+            </script>
+        {% elif scan.status == 'failed' %}
+            <div style="background: #f8d7da; padding: 15px; border-radius: 6px; color: #721c24;">
+                <strong>Error:</strong> {{ scan.error }}
+            </div>
+        {% else %}
+            <div class="section">
+                <h2>Summary</h2>
+                <table>
+                    <tr>
+                        <td><strong>Target:</strong></td>
+                        <td>{{ scan.result.target }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Started:</strong></td>
+                        <td>{{ scan.result.started_at }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Finished:</strong></td>
+                        <td>{{ scan.result.finished_at }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Live Hosts:</strong></td>
+                        <td>{{ scan.result.hosts|length }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Findings:</strong></td>
+                        <td>{{ scan.result.findings|length }}</td>
+                    </tr>
+                </table>
+            </div>
+            
+            {% if scan.result.findings %}
+                <div class="section">
+                    <h2>Security Findings</h2>
+                    {% for finding in scan.result.findings %}
+                        <div class="finding">
+                            <div class="finding-title">{{ finding.title }}</div>
+                            <span class="finding-severity severity-{{ finding.severity }}">{{ finding.severity.upper() }}</span>
+                            <div class="finding-description">{{ finding.description }}</div>
+                            <div class="finding-remediation">
+                                <strong>Remediation:</strong> {{ finding.remediation }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div style="background: #d4edda; padding: 15px; border-radius: 6px; color: #155724; margin-top: 20px;">
+                    ✓ No security findings detected!
+                </div>
+            {% endif %}
+            
+            {% if scan.result.hosts %}
+                <div class="section">
+                    <h2>Live Hosts</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Host</th>
+                                <th>IP</th>
+                                <th>Status</th>
+                                <th>Server</th>
+                                <th>Technologies</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for host in scan.result.hosts %}
+                                {% if host.alive %}
+                                    <tr>
+                                        <td>{{ host.hostname }}</td>
+                                        <td><code>{{ host.ip or 'N/A' }}</code></td>
+                                        <td>{{ host.status_code or 'N/A' }}</td>
+                                        <td>{{ host.server or 'N/A' }}</td>
+                                        <td>{{ host.technologies|join(', ') or 'N/A' }}</td>
+                                    </tr>
+                                {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</body>
+</html>

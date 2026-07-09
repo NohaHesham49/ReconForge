@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "recon-forge"
+version = "1.0.0"
+description = "Authorized reconnaissance & reporting toolkit for security assessments."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+
+[project.scripts]
+reconforge = "reconforge.cli:main"
+reconforge-server = "reconforge.cli_server:main"
+
+[tool.setuptools.packages.find]
+include = ["reconforge*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"

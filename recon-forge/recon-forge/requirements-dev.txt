@@ -1,0 +1,5 @@
+pytest>=7.0
+ruff>=0.4
+
+# API testing
+requests>=2.31.0

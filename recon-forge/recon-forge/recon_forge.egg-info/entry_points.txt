@@ -1,0 +1,3 @@
+[console_scripts]
+reconforge = reconforge.cli:main
+reconforge-server = reconforge.cli_server:main
