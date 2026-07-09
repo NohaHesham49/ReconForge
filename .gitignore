@@ -1,6 +1,10 @@
-﻿.venv/
 __pycache__/
-node_modules/
-dashboard/node_modules/
-dashboard/build/
+*.py[cod]
+.venv/
+venv/
+env/
 output/
+reports/
+*.log
+.DS_Store
+scope.txt
